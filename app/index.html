@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealHound — Black Friday 2026 deal finder</title>
+<meta name="description" content="33 Black Friday and Cyber Monday 2026 deals, each checked 27 Nov 2026 at a named store, with an honest verdict on whether it is really a deal.">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <div class="brand">
+      <span class="mark">BLACK FRIDAY 2026</span>
+      <h1>Deal<em>Hound</em></h1>
+    </div>
+    <p class="tagline">A deal finder that sniffs out the real bargains. <b>33 deals checked <span id="checked-day">27 Nov 2026</span></b> at 5 stores — every price read in a deals roundup that names the store, with an honest verdict on each one.</p>
+    <div class="stats" aria-label="Finder totals">
+      <div class="stat"><b id="stat-deals">33</b><span>deals checked</span></div>
+      <div class="stat"><b id="stat-stores">5</b><span>stores</span></div>
+      <div class="stat"><b id="stat-newlow">2</b><span>new lows</span></div>
+      <div class="stat"><b id="stat-avg">—</b><span>average discount</span></div>
+      <div class="stat"><b id="stat-saved">—</b><span>total savings</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="controls" aria-label="Search and filters">
+    <div>
+      <label for="q">Search deals</label>
+      <input type="search" id="q" placeholder="Try &ldquo;airpods&rdquo;, &ldquo;tv&rdquo;, &ldquo;lego&rdquo;&hellip;" autocomplete="off">
+    </div>
+    <div>
+      <label for="cat">Category</label>
+      <select id="cat"></select>
+    </div>
+    <div>
+      <label for="store">Store</label>
+      <select id="store"></select>
+    </div>
+    <div>
+      <label for="min">Minimum discount</label>
+      <select id="min">
+        <option value="0">Any discount</option>
+        <option value="20">20% off or more</option>
+        <option value="30">30% off or more</option>
+        <option value="40">40% off or more</option>
+        <option value="50">50% off or more</option>
+      </select>
+    </div>
+    <div>
+      <label for="sort">Sort by</label>
+      <select id="sort">
+        <option value="discount">Biggest discount</option>
+        <option value="savings">Biggest saving ($)</option>
+        <option value="price-asc">Lowest price</option>
+        <option value="price-desc">Highest price</option>
+        <option value="verdict">Best verdict first</option>
+      </select>
+    </div>
+    <div class="check">
+      <input type="checkbox" id="hide-weak">
+      <label for="hide-weak">Hide routine &amp; inflated prices</label>
+    </div>
+  </section>
+
+  <div class="chips" id="chips" aria-label="Category shortcuts"></div>
+
+  <div id="view">
+    <p class="empty">Loading deals&hellip;</p>
+  </div>
+</main>
+
+<footer class="method wrap">
+  <h2>How these deals were checked</h2>
+  <p>Every deal on this page was found and checked on <b>27 November 2026</b> in a Black Friday roundup published that day — Mashable, Benzinga, USA Today, Tom&rsquo;s Guide or TrendThread — that names the store and the price. Each card shows the source and the check date. The discount is always computed from the sale price and the usual price shown, so it adds up. Prices move during Black Friday: always confirm the price at checkout.</p>
+  <div class="legend" aria-label="Verdict key">
+    <span class="pill pill-new-low">NEW LOW</span><span class="pill pill-strong">STRONG PRICE</span><span class="pill pill-routine">ROUTINE SALE</span><span class="pill pill-inflated">INFLATED LIST</span>
+  </div>
+  <p><b>New low</b> — the lowest price the source has tracked for this product. <b>Strong price</b> — a deep, real cut on a current model. <b>Routine sale</b> — a small or everyday discount; fine if you need it now. <b>Inflated list</b> — most of the &ldquo;discount&rdquo; is a list price nobody pays; judge the sale price on its own.</p>
+  <p>DealHound is an independent finder. Store links go to the store&rsquo;s own search for that exact product. Prices in US dollars, before tax.</p>
+</footer>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
