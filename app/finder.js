@@ -1,70 +1,103 @@
-// finder.js — the pure deal math: discount, verdict rank, filtering, sorting.
-// No DOM here, so every rule can be checked without a browser.
+// Finder state for RealDeal Radar: search, category/store/discount filters,
+// sorting, and the shareable hash that carries them. Filtering is pure: it
+// only reads DEALS and the current control values.
 
-import { DEALS, VERDICTS } from './deals.js';
+import { CATEGORIES, DEALS } from './deals.js';
+import { allStores, dealScore, pctOff, renderGrid, savedAmount } from './render.js';
 
-export function discountPct(deal) {
-  return Math.round((1 - deal.sale / deal.usual) * 100);
-}
+const SORTS = {
+  score: (a, b) => dealScore(b) - dealScore(a) || savedAmount(b) - savedAmount(a),
+  pct: (a, b) => pctOff(b) - pctOff(a) || savedAmount(b) - savedAmount(a),
+  saved: (a, b) => savedAmount(b) - savedAmount(a),
+  'price-asc': (a, b) => a.sale - b.sale,
+  'price-desc': (a, b) => b.sale - a.sale,
+};
 
-export function saveAmount(deal) {
-  return Math.round((deal.usual - deal.sale) * 100) / 100;
-}
-
-export function verdictRank(deal) {
-  return VERDICTS[deal.verdict].rank;
-}
-
-// Default order: strongest verdict first, then biggest discount,
-// then biggest dollar saving. This is what "best deals first" means.
-export function sortDeals(list, mode) {
-  const arr = [...list];
-  if (mode === 'discount') {
-    arr.sort((a, b) => discountPct(b) - discountPct(a) || verdictRank(a) - verdictRank(b));
-  } else if (mode === 'saving') {
-    arr.sort((a, b) => saveAmount(b) - saveAmount(a) || discountPct(b) - discountPct(a));
-  } else if (mode === 'price-low') {
-    arr.sort((a, b) => a.sale - b.sale || discountPct(b) - discountPct(a));
-  } else if (mode === 'price-high') {
-    arr.sort((a, b) => b.sale - a.sale || discountPct(b) - discountPct(a));
-  } else {
-    // 'best' — the default.
-    arr.sort((a, b) => verdictRank(a) - verdictRank(b) || discountPct(b) - discountPct(a) || saveAmount(b) - saveAmount(a));
+export function readHash() {
+  const out = { q: '', cat: '', store: '', min: '0', sort: 'score', goto: '' };
+  const raw = window.location.hash.replace(/^#/, '');
+  if (!raw) return out;
+  for (const part of raw.split('&')) {
+    const [k, v] = part.split('=');
+    if (k in out) out[k] = decodeURIComponent(v || '');
   }
-  return arr;
+  return out;
 }
 
-export function filterDeals(list, state) {
-  const q = (state.q || '').trim().toLowerCase();
-  return list.filter((d) => {
-    if (state.verdict && d.verdict !== state.verdict) return false;
+export function writeHash(state) {
+  const parts = [];
+  if (state.q) parts.push('q=' + encodeURIComponent(state.q));
+  if (state.cat) parts.push('cat=' + encodeURIComponent(state.cat));
+  if (state.store) parts.push('store=' + encodeURIComponent(state.store));
+  if (state.min && state.min !== '0') parts.push('min=' + state.min);
+  if (state.sort && state.sort !== 'score') parts.push('sort=' + state.sort);
+  const next = parts.length ? '#' + parts.join('&') : '';
+  if (window.location.hash !== next) history.replaceState(null, '', next || window.location.pathname);
+}
+
+export function filterDeals(state) {
+  const q = state.q.trim().toLowerCase();
+  const min = Number(state.min || 0);
+  const list = DEALS.filter((d) => {
     if (state.cat && d.cat !== state.cat) return false;
     if (state.store && d.store !== state.store) return false;
-    if (state.minPct && discountPct(d) < Number(state.minPct)) return false;
-    if (q && !(d.name + ' ' + d.store).toLowerCase().includes(q)) return false;
+    if (pctOff(d) < min) return false;
+    if (q) {
+      const hay = `${d.name} ${d.store} ${d.verdict} ${d.evidence}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
     return true;
   });
+  return list.sort(SORTS[state.sort] || SORTS.score);
 }
 
-// Same product sold at more than one store, grouped for the compare strip.
-export function sameProductGroups(list) {
-  const byName = new Map();
-  for (const d of list) {
-    if (!byName.has(d.name)) byName.set(d.name, []);
-    byName.get(d.name).push(d);
+export function initFinder(els) {
+  const { qEl, catEl, storeEl, minEl, sortEl, resetEl, gridEl, countEl, emptyEl } = els;
+
+  for (const c of CATEGORIES) {
+    const o = document.createElement('option');
+    o.value = c.id;
+    o.textContent = c.label;
+    catEl.appendChild(o);
   }
-  return [...byName.values()].filter((g) => g.length > 1).map((g) => sortDeals(g, 'price-low'));
-}
+  for (const s of allStores()) {
+    const o = document.createElement('option');
+    o.value = s;
+    o.textContent = s;
+    storeEl.appendChild(o);
+  }
 
-export function stats(list) {
-  const total = DEALS.length;
-  const shown = list.length;
-  const lows = DEALS.filter((d) => d.verdict === 'low').length;
-  const stores = new Set(DEALS.map((d) => d.store)).size;
-  const saved = DEALS.reduce((a, d) => a + saveAmount(d), 0);
-  return { total, shown, lows, stores, saved };
-}
+  const state = readHash();
+  qEl.value = state.q;
+  catEl.value = state.cat;
+  storeEl.value = state.store;
+  minEl.value = state.min;
+  sortEl.value = state.sort;
 
-export function money(n) {
-  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  function apply() {
+    state.q = qEl.value;
+    state.cat = catEl.value;
+    state.store = storeEl.value;
+    state.min = minEl.value;
+    state.sort = sortEl.value;
+    writeHash(state);
+    renderGrid(filterDeals(state), gridEl, countEl, emptyEl);
+  }
+
+  qEl.addEventListener('input', apply);
+  catEl.addEventListener('change', apply);
+  storeEl.addEventListener('change', apply);
+  minEl.addEventListener('change', apply);
+  sortEl.addEventListener('change', apply);
+  resetEl.addEventListener('click', () => {
+    qEl.value = '';
+    catEl.value = '';
+    storeEl.value = '';
+    minEl.value = '0';
+    sortEl.value = 'score';
+    apply();
+  });
+
+  apply();
+  return state;
 }

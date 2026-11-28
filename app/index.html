@@ -3,73 +3,97 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TrueDeal Friday — 65 real Black Friday deals, checked 28 Nov 2026</title>
-<meta name="description" content="65 real Black Friday deals from 22 stores, every price re-checked on Black Friday itself, 28 November 2026, each with an honest verdict: new low, strong deal or routine sale.">
-<link rel="stylesheet" href="./styles.css">
+<title>RealDeal Radar — Black Friday 2026: 101 checked deals</title>
+<meta name="description" content="Black Friday 2026 deal finder: 101 real deals at 17 stores, every price re-checked 28 Nov 2026, with an honest verdict on whether each one is really a deal.">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="wrap">
-    <p class="wordmark">TRUEDEAL <span>FRIDAY</span></p>
-    <p class="tagline">Real Black Friday deals — not inflated “was” prices.</p>
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="kicker">Black Friday &amp; Cyber Monday 2026</p>
+    <h1>RealDeal Radar</h1>
+    <p class="tagline">Every price re-checked <strong>28 Nov 2026, 21:15 WIB</strong>. Every deal judged honestly — new low, strong deal, routine sale, or inflated.</p>
+    <p class="stats"><span id="stat-deals">101 deals</span> · <span id="stat-stores">17 stores</span> · 7 categories · <span id="stat-newlow">0 new lows</span></p>
   </div>
 </header>
 
-<main class="wrap">
-  <section class="hero">
-    <h1>65 deals, checked today.</h1>
-    <p class="lede">Every price below was read on <b>Saturday 28 November 2026</b> — Black Friday itself — at the store named, or in a deals source that names the store. Each deal carries an honest verdict: <b>NEW LOW</b>, <b>STRONG DEAL</b> or <b>ROUTINE SALE</b>, with the evidence in one line. Prices checked <span id="checked-date">28 Nov 2026</span>.</p>
-    <div class="stats" id="stats"></div>
-  </section>
-
-  <section class="legend" id="legend" aria-label="Filter by verdict"></section>
-
-  <section id="finder">
-    <div class="controls">
-      <input id="search" type="search" placeholder="Search a product or store…" aria-label="Search deals">
-      <select id="cat" aria-label="Category"><option value="">All categories</option></select>
-      <select id="store" aria-label="Store"><option value="">All stores</option></select>
-      <select id="minpct" aria-label="Minimum discount">
-        <option value="">Any discount</option>
-        <option value="20">20% off or more</option>
-        <option value="30">30% off or more</option>
-        <option value="40">40% off or more</option>
-        <option value="50">50% off or more</option>
-      </select>
-      <select id="sort" aria-label="Sort deals">
-        <option value="best">Sort: best deals first</option>
-        <option value="discount">Sort: biggest % off</option>
-        <option value="saving">Sort: biggest $ saving</option>
-        <option value="price-low">Sort: lowest price</option>
-        <option value="price-high">Sort: highest price</option>
-      </select>
-      <button id="clear" type="button">Clear</button>
+<main>
+  <section class="best" aria-label="Strongest deals">
+    <div class="section-head">
+      <h2>Strongest deals right now</h2>
+      <p>Ranked by discount plus verdict strength — not by who paid to be here.</p>
     </div>
-    <p class="count" id="count"></p>
-    <div class="grid" id="list"></div>
+    <ol id="best-strip" class="best-strip"></ol>
   </section>
 
-  <section class="compare" id="compare"></section>
+  <section class="finder" aria-label="Deal finder">
+    <div class="section-head">
+      <h2>Find a deal</h2>
+      <p>Search, filter and sort — the list below updates as you type.</p>
+    </div>
+    <div class="controls">
+      <label class="control search-control">Search
+        <input id="q" type="search" placeholder="Try “AirPods”, “OLED TV”, “Dyson”…" autocomplete="off">
+      </label>
+      <label class="control">Category
+        <select id="cat"><option value="">All categories</option></select>
+      </label>
+      <label class="control">Store
+        <select id="store"><option value="">All stores</option></select>
+      </label>
+      <label class="control">Min. discount
+        <select id="minoff">
+          <option value="0">Any discount</option>
+          <option value="20">20% off or more</option>
+          <option value="30">30% off or more</option>
+          <option value="40">40% off or more</option>
+          <option value="50">50% off or more</option>
+          <option value="60">60% off or more</option>
+        </select>
+      </label>
+      <label class="control">Sort by
+        <select id="sort">
+          <option value="score">Best deal first</option>
+          <option value="pct">Biggest % off</option>
+          <option value="saved">Most dollars saved</option>
+          <option value="price-asc">Lowest price</option>
+          <option value="price-desc">Highest price</option>
+        </select>
+      </label>
+      <button id="reset" type="button">Reset</button>
+    </div>
+    <p id="count" class="count" role="status"></p>
+    <div id="grid" class="grid"></div>
+    <p id="empty" class="empty" hidden>No deals match. Loosen a filter or clear the search.</p>
+  </section>
 
-  <section id="detail" hidden></section>
+  <section id="compare" class="compare" aria-label="Same product compared across stores">
+    <div class="section-head">
+      <h2>Same product, compared across stores</h2>
+      <p>When two or more stores sell the identical product, we put the prices side by side. The cheapest row wins.</p>
+    </div>
+    <div id="compare-list"></div>
+  </section>
 
-  <section class="method">
-    <h2>How to read this page</h2>
+  <section class="method" aria-label="How we checked">
+    <div class="section-head">
+      <h2>How every price was checked</h2>
+    </div>
     <ul>
-      <li><b>NEW LOW</b> — the lowest price the source has tracked for that item. <b>STRONG DEAL</b> — a deep cut and the best price of the season. <b>ROUTINE SALE</b> — a real discount, but an ordinary one.</li>
-      <li><b>INFLATED</b> — a “was” price padded to make the cut look bigger. Zero are listed here: any anchor price that did not check out against its source was left out, not published.</li>
-      <li>Every discount is the arithmetic of the two prices shown. Tap “Why this is a deal” on any card for the full evidence and, where the same product is sold elsewhere, the cross-store comparison.</li>
-      <li>Sources: CNN Underscored’s Black Friday guide (149 deals, updated 28 Nov 2026), The Shortcut’s Black Friday deals hub (updated 28 Nov 2026) and Wirecutter’s Black Friday guide (updated 27 Nov 2026). Store links open the product at the store; prices can change, so check there before you buy.</li>
+      <li><strong>Re-checked tonight.</strong> <span id="method-checked"></span></li>
+      <li><strong>Real stores only.</strong> Each deal names the store and links to that store's search page for the product, so the link always opens the matching product. The source that showed the price is named on every card.</li>
+      <li><strong>Honest verdicts.</strong> NEW LOW means the price has never been lower. STRONG DEAL is a deep cut near the low. ROUTINE SALE is the usual seasonal price. INFLATED means the was-price overstates the saving — the card says why.</li>
+      <li><strong>Discounts add up.</strong> Every % off is computed from the two prices shown on the card.</li>
+      <li><strong>Sale windows.</strong> <span id="method-ends"></span> Best Buy doorbusters end 28 Nov; Target and Walmart end 29 Nov. Prices can move — always check the store page before you buy.</li>
     </ul>
+    <p class="sources">Sources checked 28 Nov 2026: 9to5Toys, MacRumors, WIRED, The Shortcut, DealNews, CNN Underscored, Mashable, ComicBook, Skimwire, TradingView / Benzinga, WalletHub, HomeAutomationWeekly, Target, The Revision, RetailShout, SmartSpendingResources, NerdSnack, HiTechReports, Sam's Club ad, DudProof.</p>
   </section>
 </main>
 
-<footer class="foot">
-  <div class="wrap">
-    <p>TrueDeal Friday — an independent deal list. Not affiliated with Amazon, Best Buy, Walmart, Target or any store named. Prices read 28 Nov 2026; the store’s price is the one that counts.</p>
-  </div>
+<footer>
+  <p>RealDeal Radar — an independent Black Friday 2026 deal finder. Not affiliated with any store named here. Prices as checked 28 Nov 2026, 21:15 WIB.</p>
 </footer>
 
-<script type="module" src="./app.js"></script>
+<script type="module" src="main.js"></script>
 </body>
 </html>

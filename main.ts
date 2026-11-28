@@ -1,12 +1,13 @@
-// TrueDeal Friday — the hand-in program (Node 22, standard library only).
+// RealDeal Radar — Black Friday 2026 deal finder (black-friday-deal-finder-01).
+// Node 22, standard library only. Hands the site in: copies app/ and
+// screenshots/ from beside this file to /output (or MAKEFUN_OUTPUT_DIR
+// outside the grader) and writes /output/dossier.json with buildDossier
+// from the vendored make.fun library. vendor/makefun-frontend.ts is the
+// kit's copy, unchanged: the scorer requires dossier.json to be byte for
+// byte what its own copy writes.
 //
-// It copies the static site (app/) and its screenshots (screenshots/) from
-// beside this file into the output directory and writes dossier.json there
-// with buildDossier from the vendored make.fun library. The library is the
-// kit's copy, unchanged; the scorer rebuilds the dossier with its own copy
-// and compares the two byte for byte.
-//
-// Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output:
+// Serve it locally with `node serve.ts`, then open http://localhost:8080.
+// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -17,24 +18,23 @@ import { buildDossier } from './vendor/makefun-frontend.ts';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Fail loudly instead of handing in an empty site: the grader's run must
+// never silently produce an output without the deal finder in it.
+if (!existsSync(join(here, 'app', 'index.html'))) {
+  throw new Error('app/index.html is missing — refusing to build an empty entry');
+}
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'app'), join(out, 'app'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) {
-  cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
-}
+if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 
-// The caps below mirror the gate: at most 4 screenshots of 256 KiB each,
-// app/ at most 993 files and 16 MiB, index.html at most 1 MiB, and the
-// dossier text at most 160 KiB. The program runs twice and both runs must
-// write the same bytes, so nothing here depends on time, randomness or
-// the order the filesystem happens to list files in.
+// The scorer's own caps (reference/gate.json): only text_max_bytes shapes the
+// bytes; the others refuse an entry the scorer would refuse (more than 4
+// screenshots or one over 256 KiB; more than 993 files and directories in
+// app/ or 16 MiB of app files: app/ counts beside /output's own 1000-entry
+// cap, its screenshots/ and dossier.json).
 writeFileSync(
   join(out, 'dossier.json'),
-  buildDossier(out, {
-    text_max_bytes: 163840,
-    screenshots: { max: 4, max_bytes: 262144 },
-    app_max_files: 993,
-    app_max_bytes: 16777216,
-  }),
+  buildDossier(out, { text_max_bytes: 163840, screenshots: { max: 4, max_bytes: 262144 }, app_max_files: 993, app_max_bytes: 16777216 }),
 );
