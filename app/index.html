@@ -3,85 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DealHound — Black Friday 2026 deal finder</title>
-<meta name="description" content="33 Black Friday and Cyber Monday 2026 deals, each checked 27 Nov 2026 at a named store, with an honest verdict on whether it is really a deal.">
-<link rel="stylesheet" href="./style.css">
+<title>TrueDeal Friday — 65 real Black Friday deals, checked 28 Nov 2026</title>
+<meta name="description" content="65 real Black Friday deals from 22 stores, every price re-checked on Black Friday itself, 28 November 2026, each with an honest verdict: new low, strong deal or routine sale.">
+<link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<header class="mast">
+<header class="topbar">
   <div class="wrap">
-    <div class="brand">
-      <span class="mark">BLACK FRIDAY 2026</span>
-      <h1>Deal<em>Hound</em></h1>
-    </div>
-    <p class="tagline">A deal finder that sniffs out the real bargains. <b>33 deals checked <span id="checked-day">27 Nov 2026</span></b> at 5 stores — every price read in a deals roundup that names the store, with an honest verdict on each one.</p>
-    <div class="stats" aria-label="Finder totals">
-      <div class="stat"><b id="stat-deals">33</b><span>deals checked</span></div>
-      <div class="stat"><b id="stat-stores">5</b><span>stores</span></div>
-      <div class="stat"><b id="stat-newlow">2</b><span>new lows</span></div>
-      <div class="stat"><b id="stat-avg">—</b><span>average discount</span></div>
-      <div class="stat"><b id="stat-saved">—</b><span>total savings</span></div>
-    </div>
+    <p class="wordmark">TRUEDEAL <span>FRIDAY</span></p>
+    <p class="tagline">Real Black Friday deals — not inflated “was” prices.</p>
   </div>
 </header>
 
 <main class="wrap">
-  <section class="controls" aria-label="Search and filters">
-    <div>
-      <label for="q">Search deals</label>
-      <input type="search" id="q" placeholder="Try &ldquo;airpods&rdquo;, &ldquo;tv&rdquo;, &ldquo;lego&rdquo;&hellip;" autocomplete="off">
-    </div>
-    <div>
-      <label for="cat">Category</label>
-      <select id="cat"></select>
-    </div>
-    <div>
-      <label for="store">Store</label>
-      <select id="store"></select>
-    </div>
-    <div>
-      <label for="min">Minimum discount</label>
-      <select id="min">
-        <option value="0">Any discount</option>
+  <section class="hero">
+    <h1>65 deals, checked today.</h1>
+    <p class="lede">Every price below was read on <b>Saturday 28 November 2026</b> — Black Friday itself — at the store named, or in a deals source that names the store. Each deal carries an honest verdict: <b>NEW LOW</b>, <b>STRONG DEAL</b> or <b>ROUTINE SALE</b>, with the evidence in one line. Prices checked <span id="checked-date">28 Nov 2026</span>.</p>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="legend" id="legend" aria-label="Filter by verdict"></section>
+
+  <section id="finder">
+    <div class="controls">
+      <input id="search" type="search" placeholder="Search a product or store…" aria-label="Search deals">
+      <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+      <select id="store" aria-label="Store"><option value="">All stores</option></select>
+      <select id="minpct" aria-label="Minimum discount">
+        <option value="">Any discount</option>
         <option value="20">20% off or more</option>
         <option value="30">30% off or more</option>
         <option value="40">40% off or more</option>
         <option value="50">50% off or more</option>
       </select>
-    </div>
-    <div>
-      <label for="sort">Sort by</label>
-      <select id="sort">
-        <option value="discount">Biggest discount</option>
-        <option value="savings">Biggest saving ($)</option>
-        <option value="price-asc">Lowest price</option>
-        <option value="price-desc">Highest price</option>
-        <option value="verdict">Best verdict first</option>
+      <select id="sort" aria-label="Sort deals">
+        <option value="best">Sort: best deals first</option>
+        <option value="discount">Sort: biggest % off</option>
+        <option value="saving">Sort: biggest $ saving</option>
+        <option value="price-low">Sort: lowest price</option>
+        <option value="price-high">Sort: highest price</option>
       </select>
+      <button id="clear" type="button">Clear</button>
     </div>
-    <div class="check">
-      <input type="checkbox" id="hide-weak">
-      <label for="hide-weak">Hide routine &amp; inflated prices</label>
-    </div>
+    <p class="count" id="count"></p>
+    <div class="grid" id="list"></div>
   </section>
 
-  <div class="chips" id="chips" aria-label="Category shortcuts"></div>
+  <section class="compare" id="compare"></section>
 
-  <div id="view">
-    <p class="empty">Loading deals&hellip;</p>
-  </div>
+  <section id="detail" hidden></section>
+
+  <section class="method">
+    <h2>How to read this page</h2>
+    <ul>
+      <li><b>NEW LOW</b> — the lowest price the source has tracked for that item. <b>STRONG DEAL</b> — a deep cut and the best price of the season. <b>ROUTINE SALE</b> — a real discount, but an ordinary one.</li>
+      <li><b>INFLATED</b> — a “was” price padded to make the cut look bigger. Zero are listed here: any anchor price that did not check out against its source was left out, not published.</li>
+      <li>Every discount is the arithmetic of the two prices shown. Tap “Why this is a deal” on any card for the full evidence and, where the same product is sold elsewhere, the cross-store comparison.</li>
+      <li>Sources: CNN Underscored’s Black Friday guide (149 deals, updated 28 Nov 2026), The Shortcut’s Black Friday deals hub (updated 28 Nov 2026) and Wirecutter’s Black Friday guide (updated 27 Nov 2026). Store links open the product at the store; prices can change, so check there before you buy.</li>
+    </ul>
+  </section>
 </main>
 
-<footer class="method wrap">
-  <h2>How these deals were checked</h2>
-  <p>Every deal on this page was found and checked on <b>27 November 2026</b> in a Black Friday roundup published that day — Mashable, Benzinga, USA Today, Tom&rsquo;s Guide or TrendThread — that names the store and the price. Each card shows the source and the check date. The discount is always computed from the sale price and the usual price shown, so it adds up. Prices move during Black Friday: always confirm the price at checkout.</p>
-  <div class="legend" aria-label="Verdict key">
-    <span class="pill pill-new-low">NEW LOW</span><span class="pill pill-strong">STRONG PRICE</span><span class="pill pill-routine">ROUTINE SALE</span><span class="pill pill-inflated">INFLATED LIST</span>
+<footer class="foot">
+  <div class="wrap">
+    <p>TrueDeal Friday — an independent deal list. Not affiliated with Amazon, Best Buy, Walmart, Target or any store named. Prices read 28 Nov 2026; the store’s price is the one that counts.</p>
   </div>
-  <p><b>New low</b> — the lowest price the source has tracked for this product. <b>Strong price</b> — a deep, real cut on a current model. <b>Routine sale</b> — a small or everyday discount; fine if you need it now. <b>Inflated list</b> — most of the &ldquo;discount&rdquo; is a list price nobody pays; judge the sale price on its own.</p>
-  <p>DealHound is an independent finder. Store links go to the store&rsquo;s own search for that exact product. Prices in US dollars, before tax.</p>
 </footer>
 
-<script type="module" src="./main.js"></script>
+<script type="module" src="./app.js"></script>
 </body>
 </html>

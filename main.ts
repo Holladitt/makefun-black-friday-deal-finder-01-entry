@@ -1,48 +1,36 @@
-// DealHound — black-friday-deal-finder-01 entry (Node 22, standard library only).
+// TrueDeal Friday — the hand-in program (Node 22, standard library only).
 //
-// The site is this directory's app/ folder: plain static files a browser
-// opens at app/index.html (ES modules, one stylesheet, no build step),
-// its 33 checked deals held in its own app/data.js. Nothing the site
-// runs, styles or shows loads over the network; each deal only links
-// out to its store. This program hands the site in: it copies app/
-// and screenshots/ from beside this file to /output and writes
-// /output/dossier.json with buildDossier from the vendored make.fun
-// library. Leave vendor/makefun-frontend.ts as it is: the scorer
-// requires dossier.json to be byte for byte what its own copy writes.
+// It copies the static site (app/) and its screenshots (screenshots/) from
+// beside this file into the output directory and writes dossier.json there
+// with buildDossier from the vendored make.fun library. The library is the
+// kit's copy, unchanged; the scorer rebuilds the dossier with its own copy
+// and compares the two byte for byte.
 //
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for
-// /output:
+// Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { buildDossier } from "./vendor/makefun-frontend.ts";
+import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildDossier } from './vendor/makefun-frontend.ts';
 
-const here = fileURLToPath(new URL(".", import.meta.url));
-const out = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-
-// Fail fast on a missing entry point instead of handing in a broken
-// site: a dossier built from an app/ without index.html would pass
-// no useful check, so refuse before copying anything.
-if (!existsSync(join(here, "app", "index.html"))) {
-  throw new Error("app/index.html is missing; refusing to build the entry");
-}
+const here = fileURLToPath(new URL('.', import.meta.url));
+const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 mkdirSync(out, { recursive: true });
-cpSync(join(here, "app"), join(out, "app"), { recursive: true });
-mkdirSync(join(out, "screenshots"), { recursive: true });
-if (existsSync(join(here, "screenshots"))) {
-  cpSync(join(here, "screenshots"), join(out, "screenshots"), { recursive: true });
+cpSync(join(here, 'app'), join(out, 'app'), { recursive: true });
+mkdirSync(join(out, 'screenshots'), { recursive: true });
+if (existsSync(join(here, 'screenshots'))) {
+  cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 }
 
-// The scorer's own caps (see the kit's RULES.txt): only text_max_bytes
-// shapes the bytes; the others refuse an entry the scorer would refuse
-// (more than 4 screenshots or one over 256 KiB; more than 993 files
-// and directories in app/ or 16 MiB of app files: app/ counts beside
-// /output's own 1000-entry cap, its screenshots/ and dossier.json).
+// The caps below mirror the gate: at most 4 screenshots of 256 KiB each,
+// app/ at most 993 files and 16 MiB, index.html at most 1 MiB, and the
+// dossier text at most 160 KiB. The program runs twice and both runs must
+// write the same bytes, so nothing here depends on time, randomness or
+// the order the filesystem happens to list files in.
 writeFileSync(
-  join(out, "dossier.json"),
+  join(out, 'dossier.json'),
   buildDossier(out, {
     text_max_bytes: 163840,
     screenshots: { max: 4, max_bytes: 262144 },
